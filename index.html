@@ -134,7 +134,6 @@
             padding-bottom: 8px;
         }
 
-        /* GRID SYSTEM MENU */
         .menu-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -209,7 +208,6 @@
             background-color: var(--primary-hover);
         }
 
-        /* STYLES UNTUK MODAL POPUP DETAIL */
         .modal-overlay {
             position: fixed;
             top: 0;
@@ -331,7 +329,6 @@
             font-size: 0.85rem;
         }
 
-        /* FLOATING CART & DRAWER */
         .floating-cart-btn {
             position: fixed;
             bottom: 25px;
@@ -478,6 +475,43 @@
             color: var(--text-muted);
             margin-top: 30px;
         }
+
+        .floating-music-btn {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            background-color: #c8a97e;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 10px 18px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            z-index: 998;
+        }
+
+        .floating-music-btn:hover {
+            transform: scale(1.05);
+            background-color: #a68962;
+        }
+
+        .floating-music-btn.playing {
+            background-color: #2ecc71;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(46, 204, 113, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); }
+        }
     </style>
 </head>
 
@@ -487,7 +521,7 @@
             <button id="themeToggle" class="btn-theme" aria-label="Ganti Tema">🌙 Mode Gelap</button>
         </div>
         <div class="hero">
-            <img class="profil-img " src="bhan gambar\Gemini_Generated_Image_2uwuhd2uwuhd2uwu.jpg" alt="Kafi Coffee Logo">
+            <img class="profil-img" src="bhan gambar\Gemini_Generated_Image_2uwuhd2uwuhd2uwu.jpg" alt="Kafi Coffee Logo">
             <h1>Kedai Kafi Coffee</h1>
             <p class="intro-text">Ruang hangat bagi para pecinta kopi yang menghargai cita rasa autentik dan kebersamaan. Dibuat dengan biji kopi pilihan terbaik dari petani lokal.</p>
         </div>
@@ -649,196 +683,231 @@
         </div>
     </div>
 
+    <!-- ELEMEN AUDIO & TOMBOL MUSIK -->
+    <audio id="cafeMusic" loop>
+        <source src="music/musikmusik.mp4" type="audio/mp4">
+    </audio>
+
+    <button id="musicToggleBtn" class="floating-music-btn" aria-label="Play/Pause Music">
+        🎵 <span id="musicStatus">Play Music</span>
+    </button>
+
     <footer>
         <p>&copy; 2026 Kedai Kafi Coffee. All rights reserved.</p>
     </footer>
 
-<script>
-    const whatsappNumber = "6282125482080"; 
+    <script>
+        const whatsappNumber = "6282125482080"; 
 
-    // --- 1. MODAL DETAIL PRODUK ---
-    const menuCards = document.querySelectorAll('.menu-card');
-    const detailModal = document.getElementById('detailModal');
-    const modalClose = document.getElementById('modalClose');
-    const modalImg = document.getElementById('modalImg');
-    const modalTitle = document.getElementById('modalTitle');
-    const modalPrice = document.getElementById('modalPrice');
-    const modalDesc = document.getElementById('modalDesc');
-    const modalBuyBtn = document.getElementById('modalBuyBtn');
+        // --- 1. MODAL DETAIL PRODUK ---
+        const menuCards = document.querySelectorAll('.menu-card');
+        const detailModal = document.getElementById('detailModal');
+        const modalClose = document.getElementById('modalClose');
+        const modalImg = document.getElementById('modalImg');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalPrice = document.getElementById('modalPrice');
+        const modalDesc = document.getElementById('modalDesc');
+        const modalBuyBtn = document.getElementById('modalBuyBtn');
 
-    let currentActiveItem = { title: '', price: '' };
+        let currentActiveItem = { title: '', price: '' };
 
-    menuCards.forEach(card => {
-        card.addEventListener('click', (e) => {
-            if (e.target.classList.contains('btn-beli')) return;
+        menuCards.forEach(card => {
+            card.addEventListener('click', (e) => {
+                if (e.target.classList.contains('btn-beli')) return;
 
-            const imgUrl = card.querySelector('img').src;
-            const title = card.querySelector('.menu-name').textContent;
-            const price = card.querySelector('.menu-price').textContent;
+                const imgUrl = card.querySelector('img').src;
+                const title = card.querySelector('.menu-name').textContent;
+                const price = card.querySelector('.menu-price').textContent;
 
-            currentActiveItem = { title, price };
+                currentActiveItem = { title, price };
 
-            modalImg.src = imgUrl;
-            modalTitle.textContent = title;
-            modalPrice.textContent = price;
-            modalDesc.textContent = 'Nikmati sajian spesial pilihan dari Kafi Coffee.';
+                modalImg.src = imgUrl;
+                modalTitle.textContent = title;
+                modalPrice.textContent = price;
+                modalDesc.textContent = 'Nikmati sajian spesial pilihan dari Kafi Coffee.';
 
-            detailModal.classList.add('active');
-            detailModal.setAttribute('aria-hidden', 'false');
+                detailModal.classList.add('active');
+                detailModal.setAttribute('aria-hidden', 'false');
+            });
+
+            const btnBeli = card.querySelector('.btn-beli');
+            btnBeli.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const title = card.querySelector('.menu-name').textContent;
+                const price = card.querySelector('.menu-price').textContent;
+                addToCart(title, price);
+            });
         });
 
-        const btnBeli = card.querySelector('.btn-beli');
-        btnBeli.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const title = card.querySelector('.menu-name').textContent;
-            const price = card.querySelector('.menu-price').textContent;
-            addToCart(title, price);
+        function closeModal() {
+            detailModal.classList.remove('active');
+            detailModal.setAttribute('aria-hidden', 'true');
+        }
+
+        modalClose.addEventListener('click', closeModal);
+        detailModal.addEventListener('click', (e) => {
+            if (e.target === detailModal) closeModal();
         });
-    });
 
-    function closeModal() {
-        detailModal.classList.remove('active');
-        detailModal.setAttribute('aria-hidden', 'true');
-    }
+        modalBuyBtn.addEventListener('click', () => {
+            addToCart(currentActiveItem.title, currentActiveItem.price);
+            closeModal();
+        });
 
-    modalClose.addEventListener('click', closeModal);
-    detailModal.addEventListener('click', (e) => {
-        if (e.target === detailModal) closeModal();
-    });
+        // --- 2. KERANJANG BELANJA (CART) ---
+        let cart = JSON.parse(localStorage.getItem('kaficart')) || [];
 
-    modalBuyBtn.addEventListener('click', () => {
-        addToCart(currentActiveItem.title, currentActiveItem.price);
-        closeModal();
-    });
+        const cartBadge = document.getElementById('cartBadge');
+        const cartDrawer = document.getElementById('cartDrawer');
+        const floatingCartBtn = document.getElementById('floatingCartBtn');
+        const cartClose = document.getElementById('cartClose');
+        const cartBody = document.getElementById('cartBody');
+        const cartTotal = document.getElementById('cartTotal');
 
-    // --- 2. KERANJANG BELANJA (CART) ---
-    let cart = JSON.parse(localStorage.getItem('kaficart')) || [];
+        floatingCartBtn.addEventListener('click', () => cartDrawer.classList.add('active'));
+        cartClose.addEventListener('click', () => cartDrawer.classList.remove('active'));
 
-    const cartBadge = document.getElementById('cartBadge');
-    const cartDrawer = document.getElementById('cartDrawer');
-    const floatingCartBtn = document.getElementById('floatingCartBtn');
-    const cartClose = document.getElementById('cartClose');
-    const cartBody = document.getElementById('cartBody');
-    const cartTotal = document.getElementById('cartTotal');
-
-    floatingCartBtn.addEventListener('click', () => cartDrawer.classList.add('active'));
-    cartClose.addEventListener('click', () => cartDrawer.classList.remove('active'));
-
-    function parsePrice(priceStr) {
-        return parseInt(priceStr.replace(/[^0-9]/g, ''), 10) || 0;
-    }
-
-    function formatRupiah(amount) {
-        return 'Rp ' + amount.toLocaleString('id-ID');
-    }
-
-    function addToCart(title, priceStr) {
-        const price = parsePrice(priceStr);
-        const existingIndex = cart.findIndex(item => item.title === title);
-
-        if (existingIndex !== -1) {
-            cart[existingIndex].qty += 1;
-        } else {
-            cart.push({ title, price, qty: 1 });
+        function parsePrice(priceStr) {
+            return parseInt(priceStr.replace(/[^0-9]/g, ''), 10) || 0;
         }
 
-        updateCartUI();
-    }
-
-    window.changeQty = function(index, change) {
-        cart[index].qty += change;
-        if (cart[index].qty <= 0) {
-            cart.splice(index, 1);
-        }
-        updateCartUI();
-    };
-
-    function updateCartUI() {
-        localStorage.setItem('kaficart', JSON.stringify(cart));
-
-        const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
-        cartBadge.textContent = totalItems;
-
-        if (cart.length === 0) {
-            cartBody.innerHTML = '<p class="cart-empty">Keranjang Anda masih kosong!</p>';
-            cartTotal.textContent = 'Rp 0';
-            return;
+        function formatRupiah(amount) {
+            return 'Rp ' + amount.toLocaleString('id-ID');
         }
 
-        let html = '';
-        let totalHarga = 0;
+        function addToCart(title, priceStr) {
+            const price = parsePrice(priceStr);
+            const existingIndex = cart.findIndex(item => item.title === title);
 
-        cart.forEach((item, index) => {
-            totalHarga += item.price * item.qty;
-            html += `
-                <div class="cart-item">
-                    <div>
-                        <div class="cart-item-title">${item.title}</div>
-                        <div class="cart-item-price">${formatRupiah(item.price)}</div>
+            if (existingIndex !== -1) {
+                cart[existingIndex].qty += 1;
+            } else {
+                cart.push({ title, price, qty: 1 });
+            }
+
+            updateCartUI();
+        }
+
+        window.changeQty = function(index, change) {
+            cart[index].qty += change;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            updateCartUI();
+        };
+
+        function updateCartUI() {
+            localStorage.setItem('kaficart', JSON.stringify(cart));
+
+            const totalItems = cart.reduce((sum, item) => sum + item.qty, 0);
+            cartBadge.textContent = totalItems;
+
+            if (cart.length === 0) {
+                cartBody.innerHTML = '<p class="cart-empty">Keranjang Anda masih kosong!</p>';
+                cartTotal.textContent = 'Rp 0';
+                return;
+            }
+
+            let html = '';
+            let totalHarga = 0;
+
+            cart.forEach((item, index) => {
+                totalHarga += item.price * item.qty;
+                html += `
+                    <div class="cart-item">
+                        <div>
+                            <div class="cart-item-title">${item.title}</div>
+                            <div class="cart-item-price">${formatRupiah(item.price)}</div>
+                        </div>
+                        <div class="qty-controls">
+                            <button class="btn-qty" onclick="changeQty(${index}, -1)">-</button>
+                            <span>${item.qty}</span>
+                            <button class="btn-qty" onclick="changeQty(${index}, 1)">+</button>
+                        </div>
                     </div>
-                    <div class="qty-controls">
-                        <button class="btn-qty" onclick="changeQty(${index}, -1)">-</button>
-                        <span>${item.qty}</span>
-                        <button class="btn-qty" onclick="changeQty(${index}, 1)">+</button>
-                    </div>
-                </div>
-            `;
-        });
+                `;
+            });
 
-        cartBody.innerHTML = html;
-        cartTotal.textContent = formatRupiah(totalHarga);
-    }
-
-    document.getElementById('checkoutBtn').addEventListener('click', () => {
-        if (cart.length === 0) {
-            alert('Keranjang Anda masih kosong!');
-            return;
+            cartBody.innerHTML = html;
+            cartTotal.textContent = formatRupiah(totalHarga);
         }
 
-        let pesan = "Halo Kafi Coffee. Saya pesan:\n\n";
-        
-        cart.forEach((item, index) => {
-            const subtotal = item.price * item.qty;
-            pesan += `${index + 1}. ${item.title} (${item.qty}x) = ${formatRupiah(subtotal)}\n`;
+        document.getElementById('checkoutBtn').addEventListener('click', () => {
+            if (cart.length === 0) {
+                alert('Keranjang Anda masih kosong!');
+                return;
+            }
+
+            let pesan = "Halo Kafi Coffee. Saya pesan:\n\n";
+            
+            cart.forEach((item, index) => {
+                const subtotal = item.price * item.qty;
+                pesan += `${index + 1}. ${item.title} (${item.qty}x) = ${formatRupiah(subtotal)}\n`;
+            });
+
+            const totalHarga = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+            pesan += `\n*Total Pembayaran: ${formatRupiah(totalHarga)}*`;
+            pesan += "\n\nMohon diproses ya, terima kasih!";
+
+            const pesanEncoded = encodeURIComponent(pesan);
+            const waUrl = `https://wa.me/${whatsappNumber}?text=${pesanEncoded}`;
+            
+            window.open(waUrl, '_blank');
+            
+            cart = [];
+            updateCartUI();
+            cartDrawer.classList.remove('active');
         });
 
-        const totalHarga = cart.reduce((sum, item) => sum + (item.price * item.qty), 0);
-        pesan += `\n*Total Pembayaran: ${formatRupiah(totalHarga)}*`;
-        pesan += "\n\nMohon diproses ya, terima kasih!";
-
-        const pesanEncoded = encodeURIComponent(pesan);
-        const waUrl = `https://wa.me/${whatsappNumber}?text=${pesanEncoded}`;
-        
-        window.open(waUrl, '_blank');
-        
-        cart = [];
         updateCartUI();
-        cartDrawer.classList.remove('active');
-    });
 
-    updateCartUI();
+        // --- 3. DARK MODE TOGGLE ---
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
 
-    // --- 3. DARK MODE TOGGLE ---
-    const themeToggle = document.getElementById('themeToggle');
-    const body = document.body;
-
-    if (localStorage.getItem('theme') === 'dark') {
-        body.classList.add('dark-mode');
-        themeToggle.textContent = '☀️ Mode Terang';
-    }
-
-    themeToggle.addEventListener('click', () => {
-        body.classList.toggle('dark-mode');
-
-        if (body.classList.contains('dark-mode')) {
+        if (localStorage.getItem('theme') === 'dark') {
+            body.classList.add('dark-mode');
             themeToggle.textContent = '☀️ Mode Terang';
-            localStorage.setItem('theme', 'dark');
-        } else {
-            themeToggle.textContent = '🌙 Mode Gelap';
-            localStorage.setItem('theme', 'light');
         }
-    });
-</script>
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+
+            if (body.classList.contains('dark-mode')) {
+                themeToggle.textContent = '☀️ Mode Terang';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeToggle.textContent = '🌙 Mode Gelap';
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // --- 4. FITUR MUSIK LATAR ---
+        const musicBtn = document.getElementById('musicToggleBtn');
+        const cafeAudio = document.getElementById('cafeMusic');
+        const musicStatus = document.getElementById('musicStatus');
+        let isMusicPlaying = false;
+
+        cafeAudio.volume = 0.4; 
+
+        musicBtn.addEventListener('click', () => {
+            if (isMusicPlaying) {
+                cafeAudio.pause();
+                musicStatus.textContent = "Play Music";
+                musicBtn.classList.remove('playing');
+                isMusicPlaying = false;
+            } else {
+                cafeAudio.play().then(() => {
+                    musicStatus.textContent = "Pause Music";
+                    musicBtn.classList.add('playing');
+                    isMusicPlaying = true;
+                }).catch(error => {
+                    console.error("Autoplay dicegah oleh browser:", error);
+                    alert("Klik sekali lagi untuk memutar musik.");
+                });
+            }
+        });
+    </script>
 </body>
 
 </html>
